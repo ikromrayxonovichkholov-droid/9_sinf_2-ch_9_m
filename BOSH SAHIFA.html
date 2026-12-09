@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interaktiv dars — Bosh sahifa</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, Helvetica, sans-serif;
+  }
+
+  body {
+    background-color: #f2f2f2;
+    color: #1e293b;
+    padding: 25px 20px 50px;
+  }
+
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  /* Sahifalarni boshqaruvchi yashirin radio tugmalar (100% oflayn, JS xatoliklarisiz) */
+  .nav-radio {
+    display: none;
+  }
+
+  .page-section {
+    display: none;
+  }
+
+  #go-home:checked ~ .wrapper #sec-home,
+  #go-reja1:checked ~ .wrapper #sec-reja1,
+  #go-reja2:checked ~ .wrapper #sec-reja2,
+  #go-reja3:checked ~ .wrapper #sec-reja3 {
+    display: block;
+  }
+
+  /* Foydalanuvchi yuborgan bosh sahifa uslublari saqlangan holda */
+  .divider {
+    height: 4px;
+    background-color: red;
+    margin-bottom: 18px;
+    border-radius: 2px;
+  }
+
+  .content {
+    background-color: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid darkblue;
+    border-radius: 10px;
+    padding: 24px 28px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+    margin-bottom: 24px;
+  }
+
+  .date-line {
+    color: #333333;
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 10px;
+  }
+
+  .content h4 {
+    color: darkblue;
+    font-size: 28px;
+    line-height: 1.3;
+    margin-bottom: 10px;
+  }
+
+  .content h2 {
+    color: #0f172a;
+    font-size: 21px;
+    margin-bottom: 18px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  .qalin {
+    font-weight: bold;
+    color: red;
+    font-size: 19px;
+  }
+
+  ol.plan-list {
+    color: darkblue;
+    font-size: 18px;
+    margin-left: 24px;
+    margin-top: 10px;
+  }
+
+  ol.plan-list li {
+    margin-bottom: 10px;
+    line-height: 1.45;
+  }
+
+  /* Bosh sahifadagi bosiladigan 3 ta reja tugmasi */
+  .plan-buttons {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .plan-btn {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: #ffffff;
+    border: 2px solid darkblue;
+    border-radius: 12px;
+    padding: 18px 20px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    user-select: none;
+  }
+
+  .plan-btn:hover {
+    background: #eff6ff;
+    border-color: #1d4ed8;
+  }
+
+  .plan-btn.btn-hw {
+    border-color: #b91c1c;
+  }
+
+  .plan-btn.btn-hw:hover {
+    background: #fef2f2;
+    border-color: red;
+  }
+
+  .btn-badge {
+    display: inline-block;
+    background: darkblue;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: bold;
+    padding: 4px 10px;
+    border-radius: 6px;
+    margin-bottom: 10px;
+    width: fit-content;
+  }
+
+  .btn-hw .btn-badge {
+    background: #b91c1c;
+  }
+
+  .btn-title {
+    font-size: 17px;
+    font-weight: bold;
+    color: #0f172a;
+    line-height: 1.35;
+    margin-bottom: 12px;
+  }
+
+  .btn-action {
+    font-size: 15px;
+    font-weight: bold;
+    color: darkblue;
+  }
+
+  .btn-hw .btn-action {
+    color: #b91c1c;
+  }
+
+  /* Qo'shimcha rasmlar bloki (foydalanuvchi kodidagi rasmlar saqlandi) */
+  .extra-media {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 20px 24px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+  }
+
+  .extra-media h3 {
+    color: darkblue;
+    font-size: 18px;
+    margin-bottom: 14px;
+  }
+
+  .media-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+
+  .media-item {
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 12px;
+    background: #f8fafc;
+  }
+
+  .media-item h1 {
+    font-size: 18px;
+    margin-bottom: 10px;
+  }
+
+  .media-item a {
+    color: darkblue;
+    text-decoration: underline;
+  }
+
+  .media-item img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 6px;
+    display: block;
+  }
+
+  /* Ichki sahifalar navigatsiya paneli */
+  .sub-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+    background: #ffffff;
+    padding: 14px 18px;
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+  }
+
+  .home-btn {
+    background: darkblue;
+    color: #ffffff;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 16px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .home-btn:hover {
+    background: #1e40af;
+  }
+
+  .sub-links {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .sub-link-btn {
+    background: #e2e8f0;
+    color: #0f172a;
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 15px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .sub-link-btn:hover {
+    background: #cbd5e1;
+  }
+
+  /* Ichki sahifa kartasi */
+  .sub-box {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-top: 5px solid darkblue;
+    border-radius: 10px;
+    padding: 26px 30px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+  }
+
+  .sub-box h2 {
+    color: darkblue;
+    font-size: 24px;
+    margin-bottom: 18px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  /* 1-reja ichidagi mavzu tugmalari */
+  .topic-radio {
+    display: none;
+  }
+
+  .topic-btns {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 22px;
+  }
+
+  .topic-btn {
+    background: #f1f5f9;
+    color: darkblue;
+    border: 2px solid #94a3b8;
+    border-radius: 8px;
+    padding: 12px 10px;
+    text-align: center;
+    font-weight: bold;
+    font-size: 16px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .topic-btn:hover {
+    background: #dbeafe;
+    border-color: darkblue;
+  }
+
+  #t1-blog:checked ~ .topic-btns label[for="t1-blog"],
+  #t1-micro:checked ~ .topic-btns label[for="t1-micro"],
+  #t1-selfie:checked ~ .topic-btns label[for="t1-selfie"],
+  #t1-follower:checked ~ .topic-btns label[for="t1-follower"] {
+    background: darkblue;
+    color: #ffffff;
+    border-color: darkblue;
+  }
+
+  .topic-content {
+    display: none;
+  }
+
+  #t1-blog:checked ~ .topic-contents #tc-blog,
+  #t1-micro:checked ~ .topic-contents #tc-micro,
+  #t1-selfie:checked ~ .topic-contents #tc-selfie,
+  #t1-follower:checked ~ .topic-contents #tc-follower {
+    display: block;
+  }
+
+  /* 2-reja ichidagi tugmalar */
+  .conf-radio {
+    display: none;
+  }
+
+  .conf-btns {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 22px;
+  }
+
+  .conf-btn {
+    background: #f1f5f9;
+    color: darkblue;
+    border: 2px solid #94a3b8;
+    border-radius: 8px;
+    padding: 13px 10px;
+    text-align: center;
+    font-weight: bold;
+    font-size: 16px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .conf-btn:hover {
+    background: #dbeafe;
+    border-color: darkblue;
+  }
+
+  #c2-video:checked ~ .conf-btns label[for="c2-video"],
+  #c2-web:checked ~ .conf-btns label[for="c2-web"],
+  #c2-diff:checked ~ .conf-btns label[for="c2-diff"] {
+    background: darkblue;
+    color: #ffffff;
+    border-color: darkblue;
+  }
+
+  .conf-content {
+    display: none;
+  }
+
+  #c2-video:checked ~ .conf-contents #cc-video,
+  #c2-web:checked ~ .conf-contents #cc-web,
+  #c2-diff:checked ~ .conf-contents #cc-diff {
+    display: block;
+  }
+
+  /* Matn elementlari */
+  .def-card {
+    background: #f8fafc;
+    border-left: 5px solid darkblue;
+    padding: 15px 18px;
+    font-size: 18px;
+    line-height: 1.55;
+    margin-bottom: 16px;
+    border-radius: 4px;
+  }
+
+  .bullet-list {
+    margin: 10px 0 18px 24px;
+    font-size: 17px;
+    line-height: 1.55;
+    color: #1e293b;
+  }
+
+  .bullet-list li {
+    margin-bottom: 7px;
+  }
+
+  .example-card {
+    background: #fffbeb;
+    border-left: 5px solid #d97706;
+    padding: 14px 18px;
+    font-size: 17px;
+    line-height: 1.5;
+    border-radius: 4px;
+    color: #451a03;
+  }
+
+  .warn-card {
+    margin-top: 12px;
+    background: #fef2f2;
+    border-left: 5px solid red;
+    padding: 13px 18px;
+    font-size: 16px;
+    line-height: 1.5;
+    border-radius: 4px;
+    color: #7f1d1d;
+  }
+
+  table.comp-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 16px;
+    font-size: 16px;
+  }
+
+  table.comp-table th, table.comp-table td {
+    border: 1px solid #cbd5e1;
+    padding: 11px 14px;
+    text-align: left;
+  }
+
+  table.comp-table th {
+    background: darkblue;
+    color: #ffffff;
+  }
+
+  table.comp-table tr:nth-child(even) td {
+    background: #f8fafc;
+  }
+
+  /* 3-reja (Uyga vazifa) */
+  .hw-box {
+    background: #fef2f2;
+    border: 2px solid #fca5a5;
+    border-left: 6px solid red;
+    padding: 20px 22px;
+    border-radius: 8px;
+    font-size: 22px;
+    line-height: 1.5;
+    color: #0f172a;
+    margin-bottom: 20px;
+  }
+
+  .hw-steps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+
+  .hw-step {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 14px;
+  }
+
+  .hw-step h4 {
+    color: darkblue;
+    font-size: 16px;
+    margin-bottom: 6px;
+  }
+
+  .hw-step p {
+    color: #334155;
+    font-size: 15px;
+    line-height: 1.45;
+  }
+
+  @media (max-width: 820px) {
+    .plan-buttons, .media-grid, .conf-btns, .hw-steps {
+      grid-template-columns: 1fr;
+    }
+    .topic-btns {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .content h4 {
+      font-size: 22px;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- SAHIFALARNI ALMASHTIRISH TUGMALARI -->
+  <input type="radio" name="page" id="go-home" class="nav-radio" checked>
+  <input type="radio" name="page" id="go-reja1" class="nav-radio">
+  <input type="radio" name="page" id="go-reja2" class="nav-radio">
+  <input type="radio" name="page" id="go-reja3" class="nav-radio">
+
+  <div class="wrapper">
+
+    <!-- ==================== 1. BOSH SAHIFA ==================== -->
+    <section id="sec-home" class="page-section">
+      <!-- QIZIL CHIZIQ -->
+      <div class="divider"></div>
+
+      <!-- ASOSIY MATN -->
+      <div class="content">
+        <p class="date-line">09.12.2026-yil.</p>
+
+        <h4>9-BOB:AUDITORIYA.</h4>
+        <h2>II-CHORAK.9-MAVZU:Auditoriyaga huquqiy, maʼnaviy, axloqiy va madaniy jihatdan baho berish.</h2>
+          <h2>Kitobingizni 122-124 sahifalari</h2>
+        <p><span class="qalin">DARSNING REJASI:</span></p>
+
+        <ol class="plan-list">
+          <li>9-bob haqida umumiy ma`lumot.Auditoriya ehtiyojlarini tahlil qiliş</li>
+          <li>Nima uçun yeçimlar auditoriya ehtiyojiga mos kelişi muhim hisoblanadi?</li>
+          <li><span class="qalin">UYGA VAZIFA:</span> Kitobingizni 122-124-sahifalarida berilgan mavzuni töliq öqib-örganib tushunganingizni daftaringizga yozib muhirlang hamda kalit sözlarni yod oling.</li>
+        </ol>
+      </div>
+
+    
+
+            <h1><a href="Interaktiv dars-Bosh sahifa.html">DARS BOSQIÇLARI...</a></h1>
+           <img src="images/9_sinf_2_ch_6_mavzu.jpg" alt="9_sinf_2_ch_6_mavzu" width="600">
+          </div>
+          </body>
+</html>

@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>08.12.2026 | 9-BOB. 9-MAVZU: Auditoriyaga huquqiy, maʼnaviy, axloqiy va madaniy jihatdan baho berish</title>
+    <style>
+        :root {
+            --bg-dark: #090d16;
+            --bg-panel: #111827;
+            --bg-card: #1e293b;
+            --cyan: #22d3ee;
+            --blue: #3b82f6;
+            --green: #10b981;
+            --amber: #f59e0b;
+            --red: #ef4444;
+            --purple: #a855f7;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background: radial-gradient(circle at top right, #172554, var(--bg-dark) 55%);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 8px 20px 20px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Chap yuqori burchakdagi ixchamlashtirilgan 45:00 taymer */
+        #timer-box {
+            position: fixed;
+            top: 6px;
+            left: 10px;
+            background: rgba(15, 23, 42, 0.95);
+            border: 2px solid var(--cyan);
+            border-radius: 10px;
+            padding: 5px 8px;
+            box-shadow: 0 0 16px rgba(34, 211, 238, 0.25);
+            z-index: 1000;
+            text-align: center;
+            min-width: 118px;
+        }
+        #timer-label {
+            font-size: 8px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 1px;
+        }
+        #timer-display {
+            font-size: 21px;
+            font-weight: 900;
+            font-variant-numeric: tabular-nums;
+            color: var(--cyan);
+            line-height: 1.05;
+        }
+        #stage-clock-sub {
+            font-size: 9px;
+            color: #cbd5e1;
+            margin-top: 1px;
+        }
+        .timer-controls {
+            display: flex;
+            gap: 3px;
+            justify-content: center;
+            margin-top: 4px;
+            flex-wrap: wrap;
+        }
+        .t-btn {
+            background: #334155;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            padding: 2px 5px;
+            font-size: 9px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .t-btn:hover { background: var(--cyan); color: #090d16; }
+        .t-btn.muted-on { background: #7f1d1d; color: #fecaca; }
+        .warn #timer-display { color: var(--amber); }
+        .danger #timer-display { color: var(--red); animation: pulse 1s infinite; }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        /* Bosqich tugaganda ogohlantiruvchi banner */
+        #stage-alert-banner {
+            display: none;
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            max-width: 360px;
+            background: rgba(120, 53, 15, 0.96);
+            border: 2px solid var(--amber);
+            color: #fef3c7;
+            padding: 12px 16px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            z-index: 1001;
+            font-size: 13px;
+            line-height: 1.45;
+        }
+        #stage-alert-banner.show { display: block; animation: fadeIn 0.3s ease; }
+
+        /* Yuqori sarlavha */
+        header {
+            width: 100%;
+            max-width: 1080px;
+            padding-left: 130px;
+            margin-top: 2px;
+            margin-bottom: 18px;
+            text-align: center;
+        }
+        .meta-badges {
+            display: inline-flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 8px;
+        }
+        .badge {
+            background: rgba(34, 211, 238, 0.14);
+            border: 1px solid rgba(34, 211, 238, 0.4);
+            color: var(--cyan);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+        header h1 {
+            font-size: 25px;
+            color: #fff;
+            margin-bottom: 6px;
+        }
+        header p {
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        /* Bosqichlar menyusi */
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            max-width: 1120px;
+            margin-bottom: 22px;
+        }
+        .tab-btn {
+            background: var(--bg-panel);
+            border: 2px solid #334155;
+            color: var(--text);
+            padding: 10px 15px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 700;
+            transition: 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .tab-btn span {
+            font-size: 11px;
+            color: var(--cyan);
+            margin-top: 3px;
+            font-weight: 500;
+        }
+        .tab-btn:hover { border-color: var(--cyan); transform: translateY(-2px); }
+        .tab-btn.active {
+            background: linear-gradient(135deg, #0891b2, #2563eb);
+            border-color: #a5f3fc;
+            box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
+        }
+        .tab-btn.active span { color: #ecfeff; }
+
+        /* Asosiy maydon */
+        .board {
+            width: 100%;
+            max-width: 1080px;
+            background: var(--bg-panel);
+            border: 1px solid #334155;
+            border-radius: 20px;
+            padding: 28px;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+        }
+        .stage { display: none; animation: fadeIn 0.35s ease; }
+        .stage.active { display: block; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .stage-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding-bottom: 14px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #1e293b;
+        }
+        .stage-top h2 { font-size: 21px; color: var(--cyan); }
+        .stage-time {
+            background: #090d16;
+            color: var(--amber);
+            border: 1px solid var(--amber);
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        /* 1-bosqich: O'tilgan dars takrori */
+        .hw-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 18px;
+        }
+        .hw-card {
+            background: var(--bg-card);
+            border: 2px solid #334155;
+            border-radius: 14px;
+            padding: 20px;
+        }
+        .hw-card h3 { color: var(--green); margin-bottom: 10px; font-size: 17px; }
+        .hw-card p, .hw-card li { color: #cbd5e1; font-size: 14px; line-height: 1.6; }
+        .hw-card ol { padding-left: 18px; margin-top: 8px; }
+        .hw-card li { margin-bottom: 6px; }
+        .reveal-btn {
+            margin-top: 12px;
+            background: var(--blue);
+            color: #fff;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .hw-sample {
+            display: none;
+            margin-top: 12px;
+            background: #090d16;
+            border-left: 4px solid var(--green);
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #a7f3d0;
+            line-height: 1.55;
+        }
+        .hw-sample.show { display: block; }
+
+        /* 2-bosqich: Yangi mavzu rejasi */
+        .plan-box {
+            background: var(--bg-card);
+            border-left: 5px solid var(--cyan);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 18px;
+        }
+        .plan-box h3 { color: var(--cyan); font-size: 18px; margin-bottom: 10px; }
+        .plan-box p { color: #e2e8f0; line-height: 1.65; margin-bottom: 10px; font-size: 15px; }
+        .tech-pills {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 12px;
+            margin-top: 12px;
+        }
+        .pill {
+            background: #090d16;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 14px;
+        }
+        .pill strong { color: var(--amber); display: block; margin-bottom: 5px; font-size: 15px; }
+        .pill span { color: #cbd5e1; font-size: 13px; line-height: 1.5; }
+
+        /* 3-bosqich: O'yin 1 - Auditoriya mezoni */
+        .signal-box {
+            background: var(--bg-card);
+            border: 2px solid #334155;
+            border-radius: 16px;
+            padding: 22px;
+            text-align: center;
+        }
+        .scenario-card {
+            background: #090d16;
+            border: 2px dashed var(--cyan);
+            border-radius: 12px;
+            padding: 18px;
+            max-width: 720px;
+            margin: 0 auto 18px auto;
+        }
+        .scenario-title { font-size: 18px; font-weight: 800; color: #fff; margin-bottom: 8px; }
+        .scenario-desc { font-size: 15px; color: #cbd5e1; }
+        .choice-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 14px;
+        }
+        .c-btn {
+            background: #1e293b;
+            border: 2px solid var(--blue);
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .c-btn:hover { background: var(--blue); }
+        #signal-msg { min-height: 28px; font-weight: 700; font-size: 15px; margin-top: 8px; }
+
+        /* 4-bosqich: O'yin 2 - Moslashtirish */
+        .match-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .m-col { display: flex; flex-direction: column; gap: 10px; }
+        .m-item {
+            background: var(--bg-card);
+            border: 2px solid #475569;
+            padding: 13px 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+        .m-item:hover { border-color: var(--cyan); }
+        .m-item.sel { background: #1d4ed8; border-color: #93c5fd; }
+        .m-item.ok { background: #065f46; border-color: var(--green); cursor: default; }
+
+        /* 5-bosqich: Test */
+        .q-card {
+            background: var(--bg-card);
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 14px;
+        }
+        .q-text { font-weight: 700; font-size: 16px; margin-bottom: 10px; color: #f1f5f9; }
+        .q-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .o-btn {
+            background: #090d16;
+            border: 2px solid #334155;
+            color: #e2e8f0;
+            padding: 10px 13px;
+            border-radius: 8px;
+            text-align: left;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .o-btn:hover:not(:disabled) { border-color: var(--cyan); }
+        .o-btn.picked { background: #0284c7; border-color: #7dd3fc; color: #fff; font-weight: 700; }
+        .o-btn:disabled { cursor: not-allowed; }
+        .main-action {
+            background: var(--cyan);
+            color: #090d16;
+            border: none;
+            padding: 11px 22px;
+            border-radius: 10px;
+            font-weight: 800;
+            font-size: 15px;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+
+        /* 6-bosqich: Yakun va uyga vazifa */
+        .summary-card {
+            background: var(--bg-card);
+            border: 2px solid var(--purple);
+            border-radius: 14px;
+            padding: 20px;
+            line-height: 1.7;
+            color: #e2e8f0;
+        }
+        .summary-card h3 { color: #d8b4fe; margin-bottom: 10px; }
+        .summary-card ul { padding-left: 20px; }
+        .summary-card li { margin-bottom: 8px; }
+
+        /* Pastki navigatsiya */
+        .foot-nav {
+            width: 100%;
+            max-width: 1080px;
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        .f-btn {
+            background: #334155;
+            color: #fff;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .f-btn:hover { background: var(--cyan); color: #090d16; }
+
+        @media (max-width: 768px) {
+            #timer-box { position: static; width: 100%; margin-bottom: 14px; }
+            #stage-alert-banner { position: static; max-width: 100%; margin-bottom: 12px; }
+            header { padding-left: 0; }
+            .match-grid, .q-opts { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Chap yuqori burchakdagi ixcham 45:00 taymer -->
+    <div id="timer-box">
+        <div id="timer-label">Dars vaqti</div>
+        <div id="timer-display">45:00</div>
+        <div id="stage-clock-sub">1-bosqich: 07:00</div>
+        <div class="timer-controls">
+            <button class="t-btn" onclick="startT()" title="Boshlash">▶</button>
+            <button class="t-btn" onclick="pauseT()" title="Pauza">❚❚</button>
+            <button class="t-btn" onclick="resetT()" title="Qayta tiklash">45:00</button>
+            <button class="t-btn" id="sound-toggle-btn" onclick="toggleSound()" title="Ovozni yoqish/o'chirish">🔔</button>
+        </div>
+    </div>
+
+    <div id="stage-alert-banner"></div>
+
+    <header>
+        <div class="meta-badges">
+            <span class="badge">09.12.2026</span>
+            <span class="badge">9-BOB. AUDITORIYA</span>
+            <span class="badge">II-CHORAK • 9-MAVZU</span>
+            <span class="badge">122–124-SAHIFALAR</span>
+        </div>
+        <h1>Auditoriyaga huquqiy, maʼnaviy, axloqiy va madaniy jihatdan baho berish</h1>
+        <p>O‘tgan mavzu: <b>Axborot himoyasi protokoli. Antiviruslar va fayervol</b> &nbsp;|&nbsp; Dars rejasi: 1. 9-bob haqida umumiy ma’lumot. Auditoriya ehtiyojlarini tahlil qilish &nbsp; 2. Nima uchun yechimlar auditoriya ehtiyojiga mos kelishi muhim hisoblanadi?</p>
+    </header>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="goStage(0)">1. O'tgan mavzu tahlili<span>45:00 - 38:00 (7 daq)</span></button>
+        <button class="tab-btn" onclick="goStage(1)">2. Yangi mavzu rejasi<span>38:00 - 23:00 (15 daq)</span></button>
+        <button class="tab-btn" onclick="goStage(2)">3. O'yin: "Auditoriya mezoni"<span>23:00 - 13:00 (10 daq)</span></button>
+        <button class="tab-btn" onclick="goStage(3)">4. O'yin: "Ehtiyoj va yechim"<span>13:00 - 07:00 (6 daq)</span></button>
+        <button class="tab-btn" onclick="goStage(4)">5. Tezkor test<span>07:00 - 03:00 (4 daq)</span></button>
+        <button class="tab-btn" onclick="goStage(5)">6. Xulosa va uyga vazifa<span>03:00 - 00:00 (3 daq)</span></button>
+    </div>
+
+    <div class="board">
+        <!-- 1-BOSQICH: O'TGAN MAVZU TAKRORI -->
+        <div class="stage active" id="st-0">
+            <div class="stage-top">
+                <h2>1-bosqich: O'tgan mavzu — "Axborot himoyasi protokoli. Antiviruslar va fayervol" takrori</h2>
+                <span class="stage-time">7 daqiqa (45:00 → 38:00)</span>
+            </div>
+            <div class="hw-grid">
+                <div class="hw-card">
+                    <h3>1. Axborot himoyasi protokoli, antivirus va fayervol</h3>
+                    <p><strong>Savol:</strong> Axborot himoyasi protokoli, antivirus va fayervol qanday vazifani bajaradi?</p>
+                    <button class="reveal-btn" onclick="toggleBox('sample-sec')">Javobni ko'rish</button>
+                    <div class="hw-sample" id="sample-sec">
+                        <strong>Javob:</strong><br>
+                        • <em>Axborot himoyasi protokoli:</em> Ma’lumotlarni uzatish va saqlashda maxfiylik, yaxlitlik hamda xavfsizlikni ta’minlovchi qoidalar majmui (masalan, HTTPS, SSL/TLS).<br>
+                        • <em>Antivirus:</em> Zararli dasturlarni aniqlash, bloklash va zararsizlantirish vositasi.<br>
+                        • <em>Fayervol (Firewall):</em> Tarmoqqa kiruvchi va chiquvchi trafikni filtrlab, ruxsatsiz ulanishlarni to‘suvchi himoya devori.
+                    </div>
+                </div>
+
+                <div class="hw-card">
+                    <h3>2. Yangi bob va mavzuga bog'lanish (122–124-sahifalar)</h3>
+                    <p><strong>Tayanch nuqta:</strong> Texnik xavfsizlikdan so‘ng axborot mahsuloti kimlar uchun yaratilishini — ya’ni <strong>auditoriyani</strong> chuqur o‘rganish zarur.</p>
+                    <ol>
+                        <li><strong>Auditoriya tahlili:</strong> Mahsulot yoki yechim foydalanuvchilarning yoshi, bilimi va ehtiyojiga mos bo‘lishi kerak.</li>
+                        <li><strong>4 muhim mezon:</strong> Huquqiy, ma’naviy, axloqiy va madaniy jihatlar hisobga olinadi.</li>
+                        <li><strong>Samarali yechim:</strong> Auditoriya ehtiyojiga mos yechim foydali, xavfsiz va tushunarli bo‘ladi.</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2-BOSQICH: YANGI MAVZU REJASI -->
+        <div class="stage" id="st-1">
+            <div class="stage-top">
+                <h2>2-bosqich: 9-BOB. 9-MAVZU — Auditoriyaga huquqiy, maʼnaviy, axloqiy va madaniy jihatdan baho berish</h2>
+                <span class="stage-time">15 daqiqa (38:00 → 23:00)</span>
+            </div>
+            <div class="plan-box">
+                <h3>1-reja: 9-bob haqida umumiy ma’lumot. Auditoriya ehtiyojlarini tahlil qilish</h3>
+                <p>
+                    <strong>Auditoriya</strong> — yaratilayotgan raqamli mahsulot, dastur, veb-sayt yoki axborot tizimidan foydalanuvchi maqsadli insonlar guruhidir. 9-bobda loyiha yaratishdan avval auditoriyaning xususiyatlari va talablarini o‘rganish asoslari ko‘rib chiqiladi.
+                </p>
+                <p>
+                    <strong>Auditoriya ehtiyojlarini tahlil qilish</strong> — foydalanuvchilarning yosh toifasi, til bilishi, imkoniyatlari, qiziqishlari hamda jamiyatdagi qoidalariga ko‘ra ularga qanday yechim kerakligini aniqlash jarayonidir.
+                </p>
+                <div class="tech-pills">
+                    <div class="pill">
+                        <strong>Huquqiy jihat</strong>
+                        <span>Mualliflik huquqi, shaxsiy ma’lumotlar himoyasi, yosh cheklovlari va qonunchilik talablariga rioya qilish.</span>
+                    </div>
+                    <div class="pill">
+                        <strong>Ma’naviy jihat</strong>
+                        <span>Foydalanuvchilarning dunyoqarashi, qadriyatlari va ezgu g‘oyalarni hurmat qilish.</span>
+                    </div>
+                    <div class="pill">
+                        <strong>Axloqiy jihat</strong>
+                        <span>Zararli, kamsituvchi yoki yolg‘on axborotlardan saqlanish, halollik va mas’uliyat me’yorlariga amal qilish.</span>
+                    </div>
+                    <div class="pill">
+                        <strong>Madaniy jihat</strong>
+                        <span>Turli xalqlarning urf-odatlari, tili, ramzlari va madaniy an’analarini to‘g‘ri inobatga olish.</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="plan-box">
+                <h3>2-reja: Nima uchun yechimlar auditoriya ehtiyojiga mos kelishi muhim hisoblanadi?</h3>
+                <p>
+                    Har qanday axborot tizimi yoki raqamli yechim auditoriya ehtiyojiga mos ravishda ishlab chiqilmasa, u foydalanuvchilar uchun noqulay, tushunarsiz yoki samarasiz bo‘lib qoladi.
+                </p>
+                <p>
+                    <strong>Moslikning asosiy afzalliklari:</strong> foydalanish qulayligi (interfeys soddaligi), qonuniy va axloqiy xavfsizlik, auditoriya ishonchini qozonish hamda loyihaning amaliy samaradorligini oshirishdir.
+                </p>
+            </div>
+        </div>
+
+        <!-- 3-BOSQICH: O'YIN 1 - AUDITORIYA MEZONI -->
+        <div class="stage" id="st-2">
+            <div class="stage-top">
+                <h2>3-bosqich: Amaliy o'yin — "Auditoriya mezoni"</h2>
+                <span class="stage-time">10 daqiqa (23:00 → 13:00)</span>
+            </div>
+            <div class="signal-box">
+                <p style="color: #cbd5e1; margin-bottom: 14px;">
+                    Quyidagi vaziyatda auditoriyani baholashning qaysi jihati asosiy o‘rinda turishini aniqlang:
+                </p>
+                <div class="scenario-card">
+                    <div class="scenario-title" id="sc-title">Vaziyat yuklanmoqda...</div>
+                    <div class="scenario-desc" id="sc-desc"></div>
+                </div>
+                <div class="choice-row">
+                    <button class="c-btn" onclick="ansSignal('Huquqiy jihat')">Huquqiy jihat</button>
+                    <button class="c-btn" onclick="ansSignal('Ma’naviy jihat')">Ma’naviy jihat</button>
+                    <button class="c-btn" onclick="ansSignal('Axloqiy jihat')">Axloqiy jihat</button>
+                    <button class="c-btn" onclick="ansSignal('Madaniy jihat')">Madaniy jihat</button>
+                </div>
+                <div id="signal-msg"></div>
+                <button class="main-action" onclick="nextSignal()">Keyingi vaziyat →</button>
+            </div>
+        </div>
+
+        <!-- 4-BOSQICH: O'YIN 2 - MOSLASHTIRISH -->
+        <div class="stage" id="st-3">
+            <div class="stage-top">
+                <h2>4-bosqich: Juftlikni top o'yini — "Ehtiyoj va yechim"</h2>
+                <span class="stage-time">6 daqiqa (13:00 → 07:00)</span>
+            </div>
+            <p style="color: #cbd5e1; margin-bottom: 14px;">
+                Chap ustundagi tushunchani o'ng ustundagi to'g'ri izoh bilan bog'lang:
+            </p>
+            <div class="match-grid">
+                <div class="m-col" id="m-left"></div>
+                <div class="m-col" id="m-right"></div>
+            </div>
+            <div id="m-done" style="margin-top: 14px; font-weight: 800; color: var(--green);"></div>
+        </div>
+
+        <!-- 5-BOSQICH: TEZKOR TEST -->
+        <div class="stage" id="st-4">
+            <div class="stage-top">
+                <h2>5-bosqich: Mustahkamlash — Tezkor test</h2>
+                <span class="stage-time">4 daqiqa (07:00 → 03:00)</span>
+            </div>
+            <p style="color: #cbd5e1; margin-bottom: 14px;">
+                Har bir savol uchun faqat bitta javob variantini belgilang:
+            </p>
+            <div id="q-area"></div>
+            <button class="main-action" onclick="checkQuiz()">Natijani hisoblash</button>
+            <div id="q-res" style="margin-top: 14px; font-size: 17px; font-weight: 800; color: var(--amber);"></div>
+        </div>
+
+        <!-- 6-BOSQICH: XULOSA VA UYGA VAZIFA -->
+        <div class="stage" id="st-5">
+            <div class="stage-top">
+                <h2>6-bosqich: Dars yakuni va uyga vazifa</h2>
+                <span class="stage-time">3 daqiqa (03:00 → 00:00)</span>
+            </div>
+            <div class="summary-card">
+                <h3>Bugungi dars xulosasi va uyga vazifa (122–124-sahifalar):</h3>
+                <ul>
+                    <li><strong>1-reja (9-bob haqida umumiy ma’lumot va auditoriya ehtiyojlarini tahlil qilish):</strong> Auditoriyani huquqiy, ma’naviy, axloqiy va madaniy jihatdan baholash orqali maqsadli foydalanuvchilar ehtiyojlari aniqlanadi.</li>
+                    <li><strong>2-reja (Yechimlarning auditoriya ehtiyojiga mos kelishi):</strong> Auditoriyaga mos yechim qulay, xavfsiz, tushunarli va amaliy jihatdan samarali bo‘ladi.</li>
+                    <li><strong>UYGA VAZIFA:</strong> Kitobingizni <strong>122–124-sahifalarida</strong> berilgan mavzuni to‘liq o‘qib-o‘rganib, tushunganingizni daftaringizga yozib <strong>muhrlang</strong> hamda <strong>kalit so‘zlarni</strong> yod oling.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="foot-nav">
+        <button class="f-btn" onclick="prevSt()">← Oldingi bosqich</button>
+        <button class="f-btn" onclick="nextSt()">Keyingi bosqich →</button>
+    </div>
+
+    <script>
+        /* WEB AUDIO API: BILDIRISH BELGISI OVOZI VA BOSQICH TUGASH MELODIYASI */
+        let audioCtx = null;
+        let soundEnabled = true;
+
+        function ensureAudio() {
+            if (!soundEnabled) return null;
+            if (!audioCtx) {
+                const Ctx = window.AudioContext || window.webkitAudioContext;
+                if (Ctx) audioCtx = new Ctx();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            return audioCtx;
+        }
+
+        function playTone(freq, startOffset, duration, type = 'sine', volume = 0.22) {
+            const ctx = ensureAudio();
+            if (!ctx) return;
+            const now = ctx.currentTime + startOffset;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
+
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.exponentialRampToValueAtTime(volume, now + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + duration + 0.03);
+        }
+
+        function playNotificationChime() {
+            playTone(880, 0.00, 0.16, 'triangle', 0.24);
+            playTone(1174.66, 0.15, 0.24, 'triangle', 0.24);
+        }
+
+        function playStageCompleteAlert(isFirstStage) {
+            playNotificationChime();
+            if (isFirstStage) {
+                playTone(523.25, 0.38, 0.20, 'triangle', 0.22);
+                playTone(659.25, 0.58, 0.20, 'triangle', 0.22);
+                playTone(783.99, 0.78, 0.22, 'triangle', 0.24);
+                playTone(1046.50, 1.00, 0.42, 'sine', 0.26);
+            } else {
+                playTone(659.25, 0.36, 0.18, 'sine', 0.22);
+                playTone(587.33, 0.55, 0.18, 'sine', 0.22);
+                playTone(783.99, 0.74, 0.35, 'triangle', 0.24);
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('sound-toggle-btn');
+            if (soundEnabled) {
+                btn.textContent = "🔔";
+                btn.classList.remove('muted-on');
+                playNotificationChime();
+            } else {
+                btn.textContent = "🔕";
+                btn.classList.add('muted-on');
+            }
+        }
+
+        function showBanner(text) {
+            const b = document.getElementById('stage-alert-banner');
+            b.innerHTML = text;
+            b.classList.add('show');
+            clearTimeout(b._hideTimer);
+            b._hideTimer = setTimeout(() => b.classList.remove('show'), 7000);
+        }
+
+        const stageRanges = [
+            { name: "1-bosqich", start: 2700, end: 2280 },
+            { name: "2-bosqich", start: 2280, end: 1380 },
+            { name: "3-bosqich", start: 1380, end: 780  },
+            { name: "4-bosqich", start: 780,  end: 420  },
+            { name: "5-bosqich", start: 420,  end: 180  },
+            { name: "6-bosqich", start: 180,  end: 0    }
+        ];
+
+        let secLeft = 45 * 60;
+        let tId = null;
+        let alertedStages = new Set();
+
+        function formatMMSS(sec) {
+            const m = Math.floor(sec / 60);
+            const s = sec % 60;
+            return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+        }
+
+        function drawTime() {
+            document.getElementById('timer-display').textContent = formatMMSS(secLeft);
+
+            const box = document.getElementById('timer-box');
+            box.classList.remove('warn', 'danger');
+            if (secLeft <= 300 && secLeft > 60) box.classList.add('warn');
+            else if (secLeft <= 60) box.classList.add('danger');
+
+            const r = stageRanges[curStage];
+            const stageRem = Math.max(0, secLeft - r.end);
+            document.getElementById('stage-clock-sub').textContent =
+                `${r.name}: ${formatMMSS(stageRem)}`;
+        }
+
+        function checkStageEndAlerts() {
+            stageRanges.forEach((r, idx) => {
+                if (secLeft <= r.end && !alertedStages.has(idx)) {
+                    alertedStages.add(idx);
+                    const isFirst = idx === 0;
+                    playStageCompleteAlert(isFirst);
+                    if (isFirst) {
+                        showBanner("🔔 <strong>1-bosqich (7 daqiqa) vaqti tugadi!</strong> Ogohlantiruvchi signal chalindi. Keyingi bosqichga o'tish mumkin.");
+                    } else if (idx === stageRanges.length - 1) {
+                        showBanner("🔔 <strong>45 daqiqalik dars vaqti yakunlandi!</strong> Dars xulosasi va uy vazifasini yakunlang.");
+                    } else {
+                        showBanner(`🔔 <strong>${r.name} vaqti tugadi!</strong> Ogohlantiruvchi bildirish ovozi chalindi.`);
+                    }
+                }
+            });
+        }
+
+        function startT() {
+            ensureAudio();
+            if (tId) return;
+            tId = setInterval(() => {
+                if (secLeft > 0) {
+                    secLeft--;
+                    drawTime();
+                    checkStageEndAlerts();
+                } else {
+                    clearInterval(tId);
+                    tId = null;
+                    checkStageEndAlerts();
+                }
+            }, 1000);
+        }
+
+        function pauseT() {
+            clearInterval(tId);
+            tId = null;
+        }
+
+        function resetT() {
+            pauseT();
+            secLeft = 45 * 60;
+            alertedStages.clear();
+            document.getElementById('stage-alert-banner').classList.remove('show');
+            drawTime();
+        }
+
+        /* BOSQICHLAR NAVIGATSIYASI */
+        let curStage = 0;
+        const totalSt = 6;
+
+        function goStage(idx) {
+            curStage = idx;
+            document.querySelectorAll('.stage').forEach((el, i) => el.classList.toggle('active', i === idx));
+            document.querySelectorAll('.tab-btn').forEach((el, i) => el.classList.toggle('active', i === idx));
+            drawTime();
+        }
+
+        function nextSt() { if (curStage < totalSt - 1) goStage(curStage + 1); }
+        function prevSt() { if (curStage > 0) goStage(curStage - 1); }
+
+        function toggleBox(id) {
+            document.getElementById(id).classList.toggle('show');
+        }
+
+        /* 3-BOSQICH: AUDITORIYA MEZONI */
+        const scenarios = [
+            {
+                t: "Vaziyat #1: Foydalanuvchilarning shaxsiy ma’lumotlarini roziliksiz tarqatmaslik va mualliflik huquqiga rioya etish",
+                d: "Dastur yoki sayt yaratishda qonunchilik talablariga amal qilish qaysi mezonni bildiradi?",
+                ans: "Huquqiy jihat",
+                why: "To‘g‘ri! Qonunlar, mualliflik huquqi va shaxsiy ma’lumotlar himoyasi huquqiy jihatga kiradi."
+            },
+            {
+                t: "Vaziyat #2: Turli mamlakat foydalanuvchilari uchun til, mahalliy urf-odatlar va ramzlarni to‘g‘ri tanlash",
+                d: "Xalqlarning an’analari va til xususiyatlarini hurmat qilish qaysi mezon hisoblanadi?",
+                ans: "Madaniy jihat",
+                why: "Barakalla! Til, urf-odat va an’analarni inobatga olish madaniy jihatdir."
+            },
+            {
+                t: "Vaziyat #3: Kontentda kamsitish, haqorat yoki yolg‘on ma’lumotlarga yo‘l qo‘ymaslik",
+                d: "Jamiyatdagi odob va halollik me’yorlariga sodiqlik qaysi jihatni aks ettiradi?",
+                ans: "Axloqiy jihat",
+                why: "To‘g‘ri! Zararli va kamsituvchi kontentdan tiyilish axloqiy jihatga tegishli."
+            },
+            {
+                t: "Vaziyat #4: Yoshlarning dunyoqarashini boyituvchi, milliy va umuminsoniy qadriyatlarga mos mazmun yaratish",
+                d: "Foydalanuvchilarning ruhiy va qadriyatlar olamini e’tiborga olish qaysi mezon?",
+                ans: "Ma’naviy jihat",
+                why: "Ajoyib! Qadriyatlar va ezgu g‘oyalarni hisobga olish ma’naviy jihatdir."
+            }
+        ];
+        let sIdx = 0;
+
+        function showScenario() {
+            const item = scenarios[sIdx];
+            document.getElementById('sc-title').textContent = item.t;
+            document.getElementById('sc-desc').textContent = item.d;
+            document.getElementById('signal-msg').textContent = "";
+        }
+
+        function ansSignal(choice) {
+            const item = scenarios[sIdx];
+            const msg = document.getElementById('signal-msg');
+            if (choice === item.ans) {
+                msg.style.color = "#10b981";
+                msg.textContent = "✔ " + item.why;
+            } else {
+                msg.style.color = "#ef4444";
+                msg.textContent = "✖ Mos kelmadi. 1-rejadagi 4 ta mezon izohini qayta tekshiring.";
+            }
+        }
+
+        function nextSignal() {
+            sIdx = (sIdx + 1) % scenarios.length;
+            showScenario();
+        }
+        showScenario();
+
+        /* 4-BOSQICH: MOSLASHTIRISH */
+        const matchList = [
+            { id: 1, l: "Auditoriya", r: "Raqamli mahsulot yoki yechim mo‘ljallangan maqsadli foydalanuvchilar guruhi" },
+            { id: 2, l: "Huquqiy baholash", r: "Qonunchilik, yosh cheklovi va mualliflik huquqi talablarini tekshirish" },
+            { id: 3, l: "Madaniy baholash", r: "Foydalanuvchilarning tili, urf-odati va an’analarini hisobga olish" },
+            { id: 4, l: "Ehtiyojga mos yechim", r: "Auditoriya uchun qulay, xavfsiz va amaliy samarador natija beruvchi tizim" }
+        ];
+        let pickL = null;
+        let okCount = 0;
+
+        function buildMatch() {
+            const left = document.getElementById('m-left');
+            const right = document.getElementById('m-right');
+            const rShuffled = [...matchList].sort(() => Math.random() - 0.5);
+
+            matchList.forEach(x => {
+                const d = document.createElement('div');
+                d.className = 'm-item';
+                d.textContent = x.l;
+                d.dataset.id = x.id;
+                d.onclick = () => {
+                    if (d.classList.contains('ok')) return;
+                    document.querySelectorAll('#m-left .m-item').forEach(el => el.classList.remove('sel'));
+                    d.classList.add('sel');
+                    pickL = d;
+                };
+                left.appendChild(d);
+            });
+
+            rShuffled.forEach(x => {
+                const d = document.createElement('div');
+                d.className = 'm-item';
+                d.textContent = x.r;
+                d.dataset.id = x.id;
+                d.onclick = () => {
+                    if (!pickL || d.classList.contains('ok')) return;
+                    if (pickL.dataset.id === d.dataset.id) {
+                        pickL.classList.remove('sel');
+                        pickL.classList.add('ok');
+                        d.classList.add('ok');
+                        pickL = null;
+                        okCount++;
+                        if (okCount === matchList.length) {
+                            document.getElementById('m-done').textContent = "Barakalla! Barcha juftliklar to'g'ri topildi!";
+                        }
+                    } else {
+                        alert("Juftlik mos emas, qayta urinib ko'ring.");
+                    }
+                };
+                right.appendChild(d);
+            });
+        }
+        buildMatch();
+
+        /* 5-BOSQICH: TEZKOR TEST */
+        const qBank = [
+            {
+                q: "1. Auditoriyaga baho berishda qaysi asosiy jihatlar hisobga olinadi?",
+                opts: [
+                    "Huquqiy, ma’naviy, axloqiy va madaniy jihatlar",
+                    "Faqat kompyuter protsessorining chastotasi",
+                    "Faqat internet kabelining uzunligi",
+                    "Faqat monitorning tashqi rangi"
+                ],
+                ans: 0
+            },
+            {
+                q: "2. Nima uchun yechimlar auditoriya ehtiyojiga mos kelishi muhim hisoblanadi?",
+                opts: [
+                    "Yechim foydalanuvchilar uchun qulay, xavfsiz va samarali bo‘lishi uchun",
+                    "Dastur hajmini sun’iy ravishda kattalashtirish uchun",
+                    "Foydalanuvchilarni tizimdan uzoqlashtirish uchun",
+                    "Faqat dizayn ranglarini ko‘paytirish uchun"
+                ],
+                ans: 0
+            },
+            {
+                q: "3. Uyga vazifada kitobning qaysi sahifalari o‘rganilib, daftarga muhrlanadi?",
+                opts: [
+                    "122–124-sahifalar (mavzu va kalit so‘zlar)",
+                    "96–97-sahifalar",
+                    "15–18-sahifalar",
+                    "Faqat mundarija qismi"
+                ],
+                ans: 0
+            }
+        ];
+        let pickedMap = {};
+
+        function buildQuiz() {
+            const area = document.getElementById('q-area');
+            qBank.forEach((item, qi) => {
+                const box = document.createElement('div');
+                box.className = 'q-card';
+                box.innerHTML = `<div class="q-text">${item.q}</div>`;
+                const row = document.createElement('div');
+                row.className = 'q-opts';
+
+                item.opts.forEach((txt, oi) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'o-btn';
+                    btn.textContent = String.fromCharCode(65 + oi) + ") " + txt;
+                    btn.onclick = () => {
+                        if (pickedMap[qi] !== undefined) return;
+                        pickedMap[qi] = oi;
+                        btn.classList.add('picked');
+                        row.querySelectorAll('.o-btn').forEach(b => b.disabled = true);
+                    };
+                    row.appendChild(btn);
+                });
+
+                box.appendChild(row);
+                area.appendChild(box);
+            });
+        }
+        buildQuiz();
+
+        function checkQuiz() {
+            let right = 0;
+            qBank.forEach((item, idx) => {
+                if (pickedMap[idx] === item.ans) right++;
+            });
+            document.getElementById('q-res').textContent =
+                `Natija: ${qBank.length} ta savoldan ${right} tasiga to'g'ri javob berildi!`;
+        }
+
+        drawTime();
+    </script>
+</body>
+</html>
